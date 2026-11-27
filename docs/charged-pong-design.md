@@ -2,7 +2,7 @@
 
 Retro 2D pong where both players shoot charged balls (+ or -) at each other. Balls attract or repel each other like charges. Damage to a side equals the absolute charge of every ball that reaches its back wall. Lower health at the end loses.
 
-Prototype: `prototype/charged-pong/` (open `index.html`; `index.html#demo` runs two bots). All constants below live in `src/config.js`.
+Run it with `pnpm dev` (see the README); `#demo` appended to the URL runs two bots. All constants below live in `src/core/config.ts`. The original dependency-free prototype is tagged `prototype-v0.9`.
 
 ## 1. Core rules
 
@@ -85,9 +85,19 @@ Main screen: Up/Down (or W/S) move between the two rows (game mode, match format
 
 ## 6. Architecture (for tuning and extension)
 
-`config.js` (all constants), `physics.js` (pure sim, emits events, no DOM), `render.js`, `audio.js`, `input.js`, `demo.js` (bots), `main.js` (loop and state machine). No dependencies, no build; works from `file://`.
+Vite + TypeScript (strict) + Vue 3, managed with pnpm. The simulation and the UI are deliberately separate:
+
+- `src/core/` is framework-free and has no DOM: `config.ts` (all constants, typed), `types.ts` (state and the `GameEvent` union), `physics.ts` (pure sim that emits typed events), `bots.ts` (demo bots).
+- `src/game/` is the shell: `engine.ts` (fixed-step loop, mode state machine, match logic, and a flat `GameView` snapshot), `input.ts` (keyboard and touch steering), `audio.ts` (WebAudio synth).
+- `src/render/playfield.ts` draws only the playfield on a 640x360 canvas (court, balls, trails, paddles, particles, shake).
+- `src/ui/` holds the Vue components for the title screen, HUD, round-over, game-over and pause overlays, touch controls and help bar. They are drawn inside a fixed 640x360 stage that scales with the board width using container units (`--px`), with a bundled pixel font (Silkscreen) and the CRT overlay in CSS.
+- The 240 Hz simulation state is never made reactive. The engine refreshes `game.view` once per animation frame and `src/ui/controller.ts` copies it into one small reactive object, so Vue only re-renders when a displayed value changes.
+- Dev only: `window.__cp` exposes `{ game, physics, cfg }` for console tuning and for `scripts/smoke-test.cdp.js`.
+- Tests: `pnpm test` runs Vitest invariants for the physics (merge conserves mass and momentum, stable orbits for q = 2 and 4, damage = `|q| * damageScale`, energy and sign rules).
 
 ## 7. Decisions so far (Andras)
+
+- Migration: the prototype became a Vite + TypeScript + Vue 3 project (pnpm). Game rules and physics constants are unchanged from v0.9. Menus, HUD and overlays are Vue DOM components instead of canvas text; the canvas only draws the playfield. Small intended differences: a pixel web font replaces the hand-drawn 5x7 font, screen shake moves the playfield but not the HUD, and menus, overlays and the mute label are clickable.
 
 - v0.9: paddle start speed halved (75), top speed doubled (760), accel doubled (1400) to keep the ramp time; shot and return paddle-velocity transfer halved so the maximum effect on ball angles is unchanged.
 

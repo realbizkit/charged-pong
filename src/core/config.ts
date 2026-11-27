@@ -1,30 +1,51 @@
-window.CP = window.CP || {};
+// Every tunable lives here. Units: logical pixels (the field is 640x360), seconds.
 
-// Every tunable lives here. Units: logical pixels (field is 320x180), seconds.
-CP.CONFIG = {
+export type ModeKey = 'attract' | 'repel' | 'advanced';
+export type CollisionMode = 'merge' | 'bounce' | 'none';
+
+export interface ModeDef {
+  label: string;
+  /** Starting charge sign per player; 'random' = one shared sign per round, rolled when the round starts. */
+  signs: [number, number] | 'random';
+  /** Players cannot flip their sign. */
+  locked: boolean;
+  desc: string;
+}
+
+export interface KeyMap {
+  up: string;
+  down: string;
+  sign: string;
+  fire: string;
+}
+
+export const CONFIG = {
   // Logical resolution (rendered 1:1 on the canvas). top/bottom = playable wall rows; HUD sits above top.
-  field: { w: 640, h: 360, top: 24, bottom: 358 }, // top leaves room for the HUD strip (5x7 font)
+  field: { w: 640, h: 360, top: 24, bottom: 358 }, // top leaves room for the HUD strip
 
   match: {
     health: 100,
     // Damage dealt to a side = |charge| * damageScale when a ball crosses its back wall.
     damageScale: 4,
     // Offered on the title screen: 1 = single match, otherwise best-of-N rounds.
-    formats: [1, 3, 5, 7],
+    formats: [1, 3, 5, 7] as number[],
     defaultFormat: 1,
   },
 
   // Charge-assignment modes, picked on the title screen.
-  // signs = starting charge sign per player; locked = players cannot flip it.
   modes: {
-    default: 'advanced',
-    list: ['attract', 'repel', 'advanced'],
+    default: 'advanced' as ModeKey,
+    list: ['attract', 'repel', 'advanced'] as ModeKey[],
     defs: {
       attract: { label: 'ATTRACT', signs: [1, -1], locked: true, desc: 'P1 SHOOTS +, P2 SHOOTS -. LOCKED.' },
-      // signs: 'random' = one shared sign per round, rolled when the round starts
-      repel: { label: 'REPEL', signs: 'random', locked: true, desc: 'BOTH SHOOT THE SAME RANDOM SIGN EACH ROUND. LOCKED.' },
+      repel: {
+        label: 'REPEL',
+        signs: 'random',
+        locked: true,
+        desc: 'BOTH SHOOT THE SAME RANDOM SIGN EACH ROUND. LOCKED.',
+      },
       advanced: { label: 'ADVANCED', signs: [1, -1], locked: false, desc: 'P1 STARTS +, P2 STARTS -. FLIP FREELY.' },
-    },
+    } as Record<ModeKey, ModeDef>,
   },
 
   paddle: {
@@ -75,7 +96,7 @@ CP.CONFIG = {
   // Coulomb-like force between each pair of balls: F = k * q1 * q2 / (d^2 + softening^2)
   // Positive F repels (like charges), negative F attracts (opposite charges).
   physics: {
-    k: 520000, // 20x the 320x180 prototype's value: 8x for the doubled field, then 2.5x stronger on purpose
+    k: 520000, // 20x the original 320x180 prototype's value: 8x for the doubled field, then 2.5x stronger on purpose
     // Extra multipliers on top of k, applied by force sign (F<0 attracts, F>0 repels).
     attractionGain: 1,
     repulsionGain: 1,
@@ -84,7 +105,7 @@ CP.CONFIG = {
     interactionRange: 800, // larger than the field diagonal, so every pair interacts
     // What happens when two balls touch: 'merge' (mass and momentum conserved,
     // charges add), 'bounce' (elastic), or 'none' (ghost through each other).
-    collision: 'merge',
+    collision: 'merge' as CollisionMode,
     wallRestitution: 1.0,
     timestep: 1 / 240, // fine step keeps tight orbits stable
   },
@@ -96,6 +117,7 @@ CP.CONFIG = {
     fg: '#d8ffe9',
     dim: '#27304f',
     neutralColor: '#9aa3c7',
+    hint: '#6f7aa8', // dimmed UI text
     glow: true, // paddle glows while its energy pool is full
     p1Color: '#ffd23d',
     p2Color: '#7dff5a',
@@ -105,11 +127,13 @@ CP.CONFIG = {
   audio: { volume: 0.18 },
 
   keys: {
-    p1: { up: 'KeyW', down: 'KeyS', sign: 'KeyA', fire: 'KeyD' },
-    p2: { up: 'ArrowUp', down: 'ArrowDown', sign: 'ArrowRight', fire: 'ArrowLeft' },
+    p1: { up: 'KeyW', down: 'KeyS', sign: 'KeyA', fire: 'KeyD' } as KeyMap,
+    p2: { up: 'ArrowUp', down: 'ArrowDown', sign: 'ArrowRight', fire: 'ArrowLeft' } as KeyMap,
     start: ['Enter', 'Space'],
     pause: 'KeyP',
     mute: 'KeyM',
     back: 'Escape',
   },
 };
+
+export type Config = typeof CONFIG;

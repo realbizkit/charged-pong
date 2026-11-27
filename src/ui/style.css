@@ -1,0 +1,66 @@
+html,
+body {
+  margin: 0;
+  height: 100%;
+  background: #020309;
+  color: #9fe8c8;
+  font-family: monospace;
+}
+
+body {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+
+#app {
+  display: contents;
+}
+
+/* ---- shared helpers for UI drawn on the 640x360 stage (see ui/px.ts) ---- */
+
+/* A full-stage layer; children are positioned in logical pixels. */
+.layer {
+  position: absolute;
+  inset: 0;
+}
+
+/* Absolutely positioned text line: set top/left/right/font-size inline. */
+.t {
+  position: absolute;
+  white-space: pre;
+  line-height: 1;
+}
+
+/* Horizontally centred text. */
+.t.c {
+  left: 0;
+  right: 0;
+  text-align: center;
+}
+
+.blink {
+  animation: blink 1s steps(1, end) infinite;
+}
+
+@keyframes blink {
+  0% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0;
+  }
+}
+
+/* Dimmed panel with fg-coloured top and bottom rules (round-over / game-over). */
+.panel {
+  position: absolute;
+  left: calc(var(--px) * 80);
+  right: calc(var(--px) * 80);
+  background: rgba(5, 6, 15, 0.82);
+  border-top: calc(var(--px) * 2) solid var(--fg);
+  border-bottom: calc(var(--px) * 2) solid var(--fg);
+  box-sizing: border-box;
+}
