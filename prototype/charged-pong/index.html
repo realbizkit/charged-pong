@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<title>Charged Pong</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #020309; color: #9fe8c8; font-family: monospace; }
+  body { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; }
+  #wrap { position: relative; width: min(96vw, calc(94vh * 16 / 9 - 60px)); aspect-ratio: 16 / 9; border: 3px solid #1b2347; box-shadow: 0 0 24px #1b4a6a66; }
+  canvas { display: block; width: 100%; height: 100%; image-rendering: pixelated; image-rendering: crisp-edges; background: #05060f; touch-action: none; }
+  #wrap::after { content: ""; position: absolute; inset: 0; pointer-events: none;
+    background: repeating-linear-gradient(to bottom, rgba(0,0,0,0.0) 0, rgba(0,0,0,0.0) 2px, rgba(0,0,0,0.18) 3px);
+    box-shadow: inset 0 0 60px rgba(0,0,0,0.55); }
+  #help { font-size: 12px; opacity: .7; text-align: center; }
+  #touch { display: none; width: min(96vw, 900px); justify-content: space-between; }
+  #touch .pair { display: flex; gap: 8px; }
+  #touch button { width: 84px; height: 56px; font: bold 16px monospace; color: #05060f; border: 2px solid #fff3; border-radius: 6px; touch-action: none; user-select: none; }
+  .p1 button { background: #ffd23d; } .p2 button { background: #7dff5a; }
+  body.sign-locked [data-btn$=":sign"] { display: none; }
+  @media (pointer: coarse) { #touch { display: flex; } #help { display: none; } }
+</style>
+</head>
+<body>
+  <div id="wrap"><canvas id="screen"></canvas></div>
+  <div id="touch">
+    <div class="pair p1"><button data-btn="0:sign">+/-</button><button data-btn="0:fire">FIRE</button></div>
+    <div class="pair p2"><button data-btn="1:sign">+/-</button><button data-btn="1:fire">FIRE</button></div>
+  </div>
+  <div id="help">P1: W/S move, A flip charge (Advanced mode only), D hold+release to fire &nbsp;|&nbsp; P2: Up/Down move, Right flip charge, Left hold+release to fire &nbsp;|&nbsp; P pause &nbsp;|&nbsp; <span id="mute">SOUND ON (M)</span></div>
+  <script src="src/config.js"></script>
+  <script src="src/font.js"></script>
+  <script src="src/audio.js"></script>
+  <script src="src/physics.js"></script>
+  <script src="src/render.js"></script>
+  <script src="src/input.js"></script>
+  <script src="src/demo.js"></script>
+  <script src="src/main.js"></script>
+</body>
+</html>
